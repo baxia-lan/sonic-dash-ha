@@ -1,51 +1,25 @@
-"""
-DASH HA service — BUILD.bazel added on claude branch.
+"""sonic-dash-ha Debian packages — migrated from rules/sonic-dash-ha.mk."""
 
-Migration status: Phase 1 Bazel migration.
-Build type: cmake → dpkg-buildpackage → .deb
-"""
-
-load("@rules_foreign_cc//foreign_cc:cmake.bzl", "cmake")
 load("//rules/bazel/deb:deb.bzl", "deb_package_set")
 
 package(default_visibility = ["//visibility:public"])
 
-filegroup(
-    name = "all_srcs",
+deb_package_set(
+    name = "sonic_dash_ha_debs",
     srcs = glob(
         ["**/*"],
         exclude = [
             ".git/**",
-            "bazel-*/**",
-            "build/**",
+            "BUILD.bazel",
         ],
     ),
-)
-
-cmake(
-    name = "sonic-dash-ha_cmake",
-    srcs = [":all_srcs"],
-    lib_source = ":all_srcs",
-    cache_entries = {
-
-        "CMAKE_INSTALL_PREFIX": "/usr",
-    },
-    env = {"SOURCE_DATE_EPOCH": "0"},
-    visibility = ["//visibility:private"],
-)
-
-deb_package_set(
-    name = "sonic-dash-ha_debs",
-    srcs = [":all_srcs"],
+    build_deps = [
+        "//src/sonic-swss-common:swss_common_dev",
+    ],
     debian_dir = "debian",
-    version = "$(PKG_VERSION)",
-    declared_outputs = ["sonic-dash-ha.deb"],
+    declared_outputs = [
+        "sonic-dash-ha_1.0.0_$(ARCH).deb",
+    ],
+    version = "1.0.0",
     visibility = ["//visibility:public"],
 )
-
-alias(
-    name = "sonic-dash-ha",
-    actual = ":sonic-dash-ha_debs",
-    visibility = ["//visibility:public"],
-)
-
